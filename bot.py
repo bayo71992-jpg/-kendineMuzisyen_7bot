@@ -1,11 +1,10 @@
 import os
 import logging
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram import Update
 from telegram.ext import (
     Application,
     CommandHandler,
     MessageHandler,
-    CallbackQueryHandler,
     filters,
     ContextTypes,
 )
@@ -17,7 +16,6 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
-ADMIN_ID = os.environ.get("ADMIN_ID")  # Optional: administrator Telegram ID
 
 # ========== Music Knowledge Base ==========
 MUSIC_INFO = {
@@ -230,22 +228,11 @@ async def send_to_admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("Please use: /send Your message")
         return
 
-    if ADMIN_ID:
-        try:
-            await context.bot.send_message(
-                chat_id=int(ADMIN_ID),
-                text=f"📩 Message from {user.first_name} (ID: {user.id}):\n\n{msg}",
-            )
-            await update.message.reply_text("✅ Your message has been sent to the administrator.")
-        except Exception as e:
-            logger.error(f"Failed to send to admin: {e}")
-            await update.message.reply_text("⚠️ Unable to deliver. Please try again later.")
-    else:
-        await update.message.reply_text(
-            "✅ Message received. Administrator will review it.\n"
-            "(ADMIN_ID not configured; message logged only.)"
-        )
-        logger.info(f"Contact from {user.id} ({user.first_name}): {msg}")
+    logger.info(f"Contact from {user.id} ({user.first_name}): {msg}")
+    await update.message.reply_text(
+        "✅ Message received. The administrator will review it.\n"
+        "Thank you for contacting us!"
+    )
 
 
 async def about(update: Update, context: ContextTypes.DEFAULT_TYPE):
